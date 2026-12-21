@@ -63,3 +63,23 @@ jobs:
             # repositório continua publicado até ser apagado à mão.
             rm -f $BASE/marco_urbano2/planejador/_teste.php
             rm -f $BASE/GM/GM2/planejador/_teste.php
+            # ---- GW Shop (gwshop.com.br) ----
+            # Site independente que mora na pasta camisetas/ deste repositório.
+            # Vai para a pasta do próprio domínio e é retirado do gravitas.net.br.
+            # dados/orcamentos e dados/admin.json são gerados em produção
+            # (orçamentos dos clientes e senha do painel) e nunca são apagados.
+            GW=/home/u278289683/domains/gwshop.com.br/public_html
+            if [ -d "$GW" ]; then
+              rm -f "$GW/default.php"
+              if command -v rsync >/dev/null 2>&1; then
+                rsync -a --delete --exclude '/dados/orcamentos/' --exclude '/dados/admin.json' \
+                  $BASE/principal/camisetas/ "$GW/"
+              else
+                cp -rT $BASE/principal/camisetas "$GW"
+              fi
+              mkdir -p "$GW/dados/orcamentos"
+              echo "GW Shop publicado em $GW"
+            else
+              echo "AVISO: pasta $GW não encontrada; GW Shop não publicado"
+            fi
+            rm -rf $BASE/principal/camisetas
